@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbf7f1">
+<title>今日の麻辣湯</title>
+<style>
+:root{--red:#b51f3c;--deep:#751b2d;--cream:#fbf7f1;--ink:#392c2a;--pink:#f4dfe1;--line:#eadbd5}
+*{box-sizing:border-box}
+body{margin:0;background:#f1e9e1;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+.page{width:min(100%,480px);min-height:100vh;margin:0 auto;background:var(--cream);padding:24px 22px 36px;box-shadow:0 0 30px #51352a14}
+.top{text-align:center;padding:10px 0 22px;border-bottom:1px solid var(--line)}
+.kicker{font-size:11px;letter-spacing:.22em;color:var(--red);font-weight:800}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:38px;letter-spacing:.02em;color:var(--red);margin:8px 0 4px}
+.sub{font-size:12px;letter-spacing:.08em;color:#8d7770}
+.section{margin-top:22px}
+.section-title{font-size:13px;font-weight:800;letter-spacing:.12em;margin:0 0 11px}
+.options{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.option{appearance:none;border:1px solid #d9c8c1;border-radius:12px;background:#fffdf9;color:var(--ink);padding:13px 8px;font-size:14px;font-weight:700;min-height:48px}
+.option.active{background:var(--red);border-color:var(--red);color:white;box-shadow:0 4px 12px #b51f3c30}
+.spice{grid-template-columns:repeat(4,1fr)}
+.spice .option{font-size:12px;padding:12px 4px}
+.panel{margin-top:24px;padding:18px 15px 20px;border:1px solid var(--line);border-radius:18px;background:#fffdf9;text-align:center}
+.panel-label{font-size:11px;letter-spacing:.18em;color:#9b8178;font-weight:800}
+.reel{margin:13px auto 14px;min-height:72px;display:flex;align-items:center;justify-content:center;border-top:1px solid #eee2dc;border-bottom:1px solid #eee2dc;color:var(--red);font-size:27px;font-weight:900;letter-spacing:.05em}
+.reel.spinning{filter:blur(.4px);animation:pulse .12s linear infinite alternate}
+@keyframes pulse{from{opacity:.65;transform:translateY(1px)}to{opacity:1;transform:translateY(-1px)}}
+button.main{border:0;border-radius:999px;background:var(--red);color:white;padding:16px 22px;width:100%;font-size:16px;font-weight:800;letter-spacing:.08em;box-shadow:0 5px 0 var(--deep);cursor:pointer}
+button.main:active{transform:translateY(3px);box-shadow:0 2px 0 var(--deep)}
+button.main:disabled{opacity:.55;cursor:default}
+.result{display:none;margin-top:22px}
+.result.show{display:block}
+.result-head{text-align:center;color:var(--red);font-weight:900;font-size:19px;margin-bottom:13px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tag{background:#f5e7e3;border:1px solid #ead4cf;color:#633a3b;border-radius:999px;padding:9px 13px;font-size:13px;font-weight:700}
+.meta{margin:15px 0 0;text-align:center;font-size:12px;color:#806c66;line-height:1.8}
+.movie{display:none;margin-top:22px;padding-top:20px;border-top:1px solid var(--line);text-align:center}
+.movie.show{display:block}
+.movie h2{font-size:14px;color:var(--red);letter-spacing:.08em;margin:0 0 12px}
+.movie button{border:1px solid var(--red);border-radius:999px;background:transparent;color:var(--red);font-weight:800;padding:12px 22px;font-size:14px}
+.movie-card{display:none;margin-top:15px}
+.movie-card.show{display:block}
+.thumb{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#eee}
+.movie-title{font-size:13px;font-weight:700;margin:9px 0 12px}
+.movie-link{display:inline-block;background:var(--red);color:white;text-decoration:none;border-radius:999px;padding:12px 22px;font-size:13px;font-weight:800}
+footer{text-align:center;margin-top:28px;font-size:10px;color:#b29c93;letter-spacing:.12em}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="top">
+    <div class="kicker">YOUR RANDOM MALATANG</div>
+    <h1>今日の麻辣湯</h1>
+    <div class="sub">今日の気分で選んでみて</div>
+  </header>
+
+  <section class="section">
+    <h2 class="section-title">01　スープを選んでね</h2>
+    <div class="options" id="soups">
+      <button class="option active" data-value="麻辣スープ">麻辣スープ</button>
+      <button class="option" data-value="白湯スープ">白湯スープ</button>
+      <button class="option" data-value="トマトスープ">トマトスープ</button>
+      <button class="option" data-value="薬膳スープ">薬膳スープ</button>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">02　辛さを選んでね</h2>
+    <div class="options spice" id="spices">
+      <button class="option active" data-value="小辛">小辛</button>
+      <button class="option" data-value="中辛">中辛</button>
+      <button class="option" data-value="大辛">大辛</button>
+      <button class="option" data-value="激辛">激辛</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-label">YOUR INGREDIENTS</div>
+    <div class="reel" id="reel">？？？</div>
+    <button class="main" id="draw">今日の麻辣湯</button>
+  </section>
+
+  <section class="result" id="result">
+    <div class="result-head">今日の組み合わせはこれ</div>
+    <div class="tags" id="tags"></div>
+    <p class="meta" id="meta"></p>
+    <div class="movie" id="movie">
+      <h2>食べながらじゅうたろうも見よ</h2>
+      <button id="chooseMovie">これにする</button>
+      <div class="movie-card" id="movieCard">
+        <a id="movieLink" target="_blank" rel="noopener">
+          <img class="thumb" id="movieThumb" alt="YouTube動画サムネイル">
+        </a>
+        <div class="movie-title" id="movieTitle"></div>
+        <a class="movie-link" id="movieOpen" target="_blank" rel="noopener">YouTubeで見る</a>
+      </div>
+    </div>
+  </section>
+  <footer>ENJOY YOUR MALATANG</footer>
+</main>
+<script>
+const ingredients = [
+ "牛肉","豚肉","ラム肉","鶏肉","水餃子","えび団子","魚卵入り団子","カニ団子",
+ "白菜","チンゲン菜","ほうれん草","もやし","きくらげ","白きくらげ","えのき",
+ "しめじ","しいたけ","レンコン","じゃがいも","さつまいも","とうもろこし",
+ "ブロッコリー","トマト","湯葉","豆腐","凍り豆腐","厚揚げ","うずらの卵",
+ "春雨","太 בר粉","刀削麺","中華麺","さつまいも春雨","干し豆腐"
+].map(x=>x.replace("太 בר粉","太春雨"));
+const movieVideos = [
+ {id:"AkRAzU0bOwk",title:"劇場版じゅうたろう"},
+ {id:"46paKG7Ndh0",title:"劇場版じゅうたろう"},
+ {id:"fV23DNCvkSE",title:"劇場版じゅうたろう"},
+ {id:"-7KLOaaGB8U",title:"劇場版じゅうたろう"},
+ {id:"Yv-f4exerkg",title:"劇場版じゅうたろう"},
+ {id:"Hhm3jyDQTrQ",title:"劇場版じゅうたろう"},
+ {id:"M6VtTp2W9VE",title:"劇場版じゅうたろう"}
+];
+let soup="麻辣スープ", spice="小辛", busy=false;
+function activateGroup(id, setter){document.querySelectorAll(`#${id} .option`).forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(`#${id} .option`).forEach(x=>x.classList.remove("active"));b.classList.add("active");setter(b.dataset.value)}))}
+activateGroup("soups",v=>soup=v);activateGroup("spices",v=>spice=v);
+const reel=document.getElementById("reel"), draw=document.getElementById("draw");
+draw.addEventListener("click",()=>{
+ if(busy)return;busy=true;draw.disabled=true;
+ document.getElementById("result").classList.remove("show");
+ document.getElementById("movie").classList.remove("show");
+ document.getElementById("movieCard").classList.remove("show");
+ reel.classList.add("spinning");
+ const count=9+Math.floor(Math.random()*3);
+ const pool=[...ingredients], picked=[];
+ while(picked.length<count && pool.length){const i=Math.floor(Math.random()*pool.length);picked.push(pool.splice(i,1)[0])}
+ let ticks=0;const timer=setInterval(()=>{
+   reel.textContent=ingredients[Math.floor(Math.random()*ingredients.length)];
+   ticks++;
+   if(ticks>=22){clearInterval(timer);reel.classList.remove("spinning");reel.textContent="完成！";
+     document.getElementById("tags").innerHTML=picked.map(x=>`<span class="tag">${x}</span>`).join("");
+     document.getElementById("meta").textContent=`${soup} ／ ${spice} ／ 具材 ${count}種類`;
+     document.getElementById("result").classList.add("show");
+     document.getElementById("movie").classList.add("show");
+     busy=false;draw.disabled=false;
+   }
+ },85);
+});
+document.getElementById("chooseMovie").addEventListener("click",()=>{
+ const v=movieVideos[Math.floor(Math.random()*movieVideos.length)];
+ const url=`https://www.youtube.com/watch?v=${v.id}`;
+ document.getElementById("movieThumb").src=`https://img.youtube.com/vi/${v.id}/hqdefault.jpg`;
+ document.getElementById("movieLink").href=url;
+ document.getElementById("movieOpen").href=url;
+ document.getElementById("movieTitle").textContent=v.title;
+ document.getElementById("movieCard").classList.add("show");
+});
+</script>
+</body>
+</html>
